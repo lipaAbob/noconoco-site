@@ -169,7 +169,6 @@ export const DRAWERS: DrawerItem[] = [
   },
   {
     number: '02',
-    number: '02',
     title: {
       en: 'AI Product Development & Solutions',
       es: 'Desarrollo y Soluciones de Producto con IA',
