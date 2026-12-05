@@ -167,8 +167,8 @@ export default function App() {
             <span className="text-xl sm:text-2xl font-bold tracking-tight text-[#0F1E36]">
               noco<span className="text-[#D46A38]">noco</span>
             </span>
-            <span className="hidden sm:block text-[9px] tracking-[0.22em] uppercase text-[#0F1E36]/60 mt-1">
-              Turning Challenges Into Results
+            <span className="hidden sm:block text-[9px] tracking-[0.18em] uppercase text-[#0F1E36]/60 mt-1">
+              {lang === 'en' ? 'Turning Challenges Into Results' : 'Convertimos retos en resultados'}
             </span>
           </a>
 
@@ -230,8 +230,12 @@ export default function App() {
           <div className="text-5xl sm:text-7xl md:text-8xl font-bold tracking-tight text-[#0F1E36] leading-none">
             noco<span className="text-[#D46A38]">noco</span>
           </div>
-          <p className="mt-1 sm:mt-1.5 text-[11px] sm:text-sm font-semibold tracking-[0.28em] uppercase text-[#0F1E36]/65">
-            Turning Challenges Into Results
+         <p
+            className={`mt-1 sm:mt-1.5 text-[10px] sm:text-sm font-semibold uppercase text-[#0F1E36]/65 ${
+              lang === 'en' ? 'tracking-[0.28em]' : 'tracking-[0.22em]'
+            }`}
+          >
+            {lang === 'en' ? 'Turning Challenges Into Results' : 'Convertimos retos en resultados'}
           </p>
         </div>
       </div>
