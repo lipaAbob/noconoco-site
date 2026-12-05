@@ -132,7 +132,7 @@ export const DRAWERS: DrawerItem[] = [
         coverFit: 'cover',
         coverFocal: 'object-center',
         actionType: 'lightbox',
-        media: [
+       media: [
           {
             type: 'image',
             src: '/assets/images/ibm1.jpg',
@@ -165,7 +165,10 @@ export const DRAWERS: DrawerItem[] = [
           },
         ],
       },
+    ],
+  },
   {
+    number: '02',
     number: '02',
     title: {
       en: 'AI Product Development & Solutions',
