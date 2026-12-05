@@ -9,8 +9,16 @@ import {
   Images,
   Mail,
   MapPin,
+  Check,
 } from 'lucide-react';
 import { BRAND_LOGOS, COPY, DRAWERS, Lang, MediaItem, ProjectItem } from './data/portfolioData';
+
+const WEB3FORMS_ACCESS_KEY = '219da2c5-8e42-4937-87d5-3ba6bf09c59f';
+
+const SPANISH_COUNTRIES = new Set([
+  'ES', 'MX', 'AR', 'CO', 'CL', 'PE', 'VE', 'EC', 'GT', 'CU',
+  'BO', 'DO', 'HN', 'PY', 'SV', 'NI', 'CR', 'PA', 'UY', 'GQ', 'PR',
+]);
 
 export default function App() {
   const [lang, setLang] = useState<Lang>('en');
@@ -21,6 +29,7 @@ export default function App() {
     email: '',
     subject: '',
   });
+  const [formStatus, setFormStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [lightbox, setLightbox] = useState<{
     title: string;
     items: MediaItem[];
@@ -29,7 +38,35 @@ export default function App() {
 
   const t = COPY[lang];
 
- useEffect(() => {
+  // Auto-detect visitor country (ES for Spanish-speaking countries, EN otherwise)
+  useEffect(() => {
+    const savedLang = localStorage.getItem('noconoco_lang') as Lang | null;
+    if (savedLang === 'en' || savedLang === 'es') {
+      setLang(savedLang);
+      return;
+    }
+
+    fetch('https://ipapi.co/country/')
+      .then((res) => (res.ok ? res.text() : Promise.reject()))
+      .then((countryCode) => {
+        const code = countryCode.trim().toUpperCase();
+        if (SPANISH_COUNTRIES.has(code)) {
+          setLang('es');
+        }
+      })
+      .catch(() => {
+        if (navigator.language?.toLowerCase().startsWith('es')) {
+          setLang('es');
+        }
+      });
+  }, []);
+
+  const handleLanguageChange = (newLang: Lang) => {
+    setLang(newLang);
+    localStorage.setItem('noconoco_lang', newLang);
+  };
+
+  useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 110);
     };
@@ -37,17 +74,37 @@ export default function App() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const handleContactSubmit = (e: React.FormEvent) => {
+  const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const subjectLine = encodeURIComponent(
-      contactForm.subject || (lang === 'en' ? 'New Project Inquiry' : 'Nueva consulta de proyecto')
-    );
-    const bodyLines = encodeURIComponent(
-      `${lang === 'en' ? 'Name' : 'Nombre'}: ${contactForm.name}\n` +
-        `${lang === 'en' ? 'Email' : 'Email'}: ${contactForm.email}\n\n` +
-        `${contactForm.subject}`
-    );
-    window.location.href = `mailto:${t.contact.emailLabel}?subject=${subjectLine}&body=${bodyLines}`;
+    setFormStatus('submitting');
+
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_ACCESS_KEY,
+          subject: `noconoco.es Inquiry from ${contactForm.name}`,
+          from_name: 'noconoco Website',
+          name: contactForm.name,
+          email: contactForm.email,
+          message: contactForm.subject,
+        }),
+      });
+
+      const result = await response.json();
+      if (result.success) {
+        setFormStatus('success');
+        setContactForm({ name: '', email: '', subject: '' });
+      } else {
+        setFormStatus('error');
+      }
+    } catch {
+      setFormStatus('error');
+    }
   };
 
   const toggleDrawer = (num: string) => {
@@ -135,7 +192,7 @@ export default function App() {
             <div className="flex items-center bg-[#0F1E36]/5 p-0.5 sm:p-1 rounded-full border border-[#0F1E36]/10 text-[11px] sm:text-xs font-semibold">
               <button
                 type="button"
-                onClick={() => setLang('en')}
+                onClick={() => handleLanguageChange('en')}
                 className={`px-2 sm:px-2.5 py-1 rounded-full transition-all ${
                   lang === 'en'
                     ? 'bg-[#0F1E36] text-[#F6F3EC]'
@@ -146,7 +203,7 @@ export default function App() {
               </button>
               <button
                 type="button"
-                onClick={() => setLang('es')}
+                onClick={() => handleLanguageChange('es')}
                 className={`px-2 sm:px-2.5 py-1 rounded-full transition-all ${
                   lang === 'es'
                     ? 'bg-[#0F1E36] text-[#F6F3EC]'
@@ -421,7 +478,7 @@ export default function App() {
         </div>
       </section>
 
-      {/* Contact Section (Terracotta Squircle Box with Compact Mailto Form) */}
+      {/* Contact Section (Terracotta Squircle Box with Direct Automated Form) */}
       <section id="contact" className="max-w-6xl mx-auto px-4 sm:px-6 pb-14 sm:pb-16">
         <div className="squircle-card bg-[#D46A38] text-[#F6F3EC] p-6 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center shadow-lg">
           {/* Left Column: Copy + Direct Email */}
@@ -452,46 +509,84 @@ export default function App() {
             </div>
           </div>
 
-          {/* Right Column: Compact Inquiry Form */}
+          {/* Right Column: Compact Automated Inquiry Form */}
           <form
             onSubmit={handleContactSubmit}
             className="lg:col-span-6 squircle-card bg-[#0F1E36]/12 border border-[#F6F3EC]/20 p-5 sm:p-6 flex flex-col gap-3"
           >
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input
-                type="text"
-                required
-                value={contactForm.name}
-                onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })}
-                placeholder={t.contact.form.namePlaceholder}
-                className="w-full rounded-xl bg-[#F6F3EC] text-[#0F1E36] placeholder-[#0F1E36]/50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F1E36]"
-              />
-              <input
-                type="email"
-                required
-                value={contactForm.email}
-                onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
-                placeholder={t.contact.form.emailPlaceholder}
-                className="w-full rounded-xl bg-[#F6F3EC] text-[#0F1E36] placeholder-[#0F1E36]/50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F1E36]"
-              />
-            </div>
+            {formStatus === 'success' ? (
+              <div className="py-6 text-center flex flex-col items-center gap-2.5">
+                <div className="w-10 h-10 rounded-full bg-[#0F1E36] text-[#F6F3EC] flex items-center justify-center">
+                  <Check className="w-5 h-5" />
+                </div>
+                <p className="text-base font-semibold text-[#F6F3EC]">
+                  {lang === 'en' ? 'Message sent successfully.' : 'Mensaje enviado correctamente.'}
+                </p>
+                <p className="text-xs text-[#F6F3EC]/85 max-w-xs">
+                  {lang === 'en'
+                    ? "Thank you for reaching out. We'll get back to you shortly."
+                    : 'Gracias por escribirnos. Nos pondremos en contacto contigo pronto.'}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setFormStatus('idle')}
+                  className="mt-2 text-xs underline text-[#F6F3EC]/90 hover:text-[#F6F3EC]"
+                >
+                  {lang === 'en' ? 'Send another message' : 'Enviar otro mensaje'}
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input
+                    type="text"
+                    required
+                    value={contactForm.name}
+                    onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })}
+                    placeholder={t.contact.form.namePlaceholder}
+                    className="w-full rounded-xl bg-[#F6F3EC] text-[#0F1E36] placeholder-[#0F1E36]/50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F1E36]"
+                  />
+                  <input
+                    type="email"
+                    required
+                    value={contactForm.email}
+                    onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
+                    placeholder={t.contact.form.emailPlaceholder}
+                    className="w-full rounded-xl bg-[#F6F3EC] text-[#0F1E36] placeholder-[#0F1E36]/50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F1E36]"
+                  />
+                </div>
 
-            <input
-              type="text"
-              required
-              value={contactForm.subject}
-              onChange={(e) => setContactForm({ ...contactForm, subject: e.target.value })}
-              placeholder={t.contact.form.subjectPlaceholder}
-              className="w-full rounded-xl bg-[#F6F3EC] text-[#0F1E36] placeholder-[#0F1E36]/50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F1E36]"
-            />
+                <input
+                  type="text"
+                  required
+                  value={contactForm.subject}
+                  onChange={(e) => setContactForm({ ...contactForm, subject: e.target.value })}
+                  placeholder={t.contact.form.subjectPlaceholder}
+                  className="w-full rounded-xl bg-[#F6F3EC] text-[#0F1E36] placeholder-[#0F1E36]/50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F1E36]"
+                />
 
-            <button
-              type="submit"
-              className="mt-1 squircle-pill bg-[#0F1E36] text-[#F6F3EC] hover:bg-[#0F1E36]/90 transition-colors px-6 py-3 text-sm font-medium inline-flex items-center justify-center gap-2 shadow-md cursor-pointer"
-            >
-              <Mail className="w-4 h-4" />
-              {t.contact.form.submitLabel}
-            </button>
+                {formStatus === 'error' && (
+                  <p className="text-xs text-[#F6F3EC] bg-[#0F1E36]/30 rounded-lg px-3 py-2">
+                    {lang === 'en'
+                      ? 'Something went wrong. Please try again or email hola@noconoco.es directly.'
+                      : 'Hubo un error al enviar. Inténtalo de nuevo o escribe a hola@noconoco.es.'}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={formStatus === 'submitting'}
+                  className="mt-1 squircle-pill bg-[#0F1E36] text-[#F6F3EC] hover:bg-[#0F1E36]/90 disabled:opacity-60 transition-colors px-6 py-3 text-sm font-medium inline-flex items-center justify-center gap-2 shadow-md cursor-pointer"
+                >
+                  <Mail className="w-4 h-4" />
+                  {formStatus === 'submitting'
+                    ? lang === 'en'
+                      ? 'Sending...'
+                      : 'Enviando...'
+                    : t.contact.form.submitLabel}
+                </button>
+              </>
+            )}
           </form>
         </div>
 
