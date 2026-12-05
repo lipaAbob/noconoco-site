@@ -120,13 +120,13 @@ export const DRAWERS: DrawerItem[] = [
       {
         id: 'ibm',
         tag: {
-          en: 'ENTERPRISE INNOVATION & EXECUTIVE EXPERIENCE',
-          es: 'INNOVACIÓN CORPORATIVA Y EXPERIENCIA EJECUTIVA',
+          en: 'INTERNAL BRANDING & GLOBAL ROLLOUT',
+          es: 'BRANDING INTERNO Y DESPLIEGUE GLOBAL',
         },
         title: 'IBM',
         description: {
-          en: 'Strategic narrative, spatial storytelling, and executive briefing environments designed to translate enterprise technology into tangible business outcomes.',
-          es: 'Narrativa estratégica, storytelling espacial y entornos ejecutivos diseñados para traducir tecnología empresarial en resultados tangibles de negocio.',
+          en: "Transformed IBM's Integrated Supply Chain (ISC) division into a cohesive, high-impact internal brand through environmental design and narrative - later scaled internationally as the visual benchmark for IBM ISC worldwide.",
+          es: 'Transformación de la división Integrated Supply Chain (ISC) de IBM en una marca interna sólida mediante diseño de espacios y narrativa visual, escalada posteriormente como referente global para los centros ISC de IBM en todo el mundo.',
         },
         coverSrc: '/assets/images/ibm1.jpg',
         coverFit: 'cover',
@@ -136,37 +136,35 @@ export const DRAWERS: DrawerItem[] = [
           {
             type: 'image',
             src: '/assets/images/ibm1.jpg',
-            caption: { en: 'IBM — Executive Innovation Environment (01/06)', es: 'IBM — Entorno Ejecutivo de Innovación (01/06)' },
+            caption: { en: 'IBM ISC - Global Brand Identity & Environmental Design (01/06)', es: 'IBM ISC - Identidad de Marca Global y Diseño de Espacios (01/06)' },
           },
           {
             type: 'image',
             src: '/assets/images/ibm2.jpg',
-            caption: { en: 'IBM — Strategic Brand Storytelling (02/06)', es: 'IBM — Narrativa Estratégica de Marca (02/06)' },
+            caption: { en: 'IBM ISC - Internal Brand Narrative & Visual System (02/06)', es: 'IBM ISC - Narrativa Interna de Marca y Sistema Visual (02/06)' },
           },
           {
             type: 'image',
             src: '/assets/images/ibm3.jpg',
-            caption: { en: 'IBM — Client Experience Architecture (03/06)', es: 'IBM — Arquitectura de Experiencia de Cliente (03/06)' },
+            caption: { en: 'IBM ISC - Workplace Experience & Culture Architecture (03/06)', es: 'IBM ISC - Experiencia del Espacio de Trabajo y Cultura Corporativa (03/06)' },
           },
           {
             type: 'image',
             src: '/assets/images/ibm4.jpg',
-            caption: { en: 'IBM — Interactive Solution Showcase (04/06)', es: 'IBM — Exhibición Interactiva de Soluciones (04/06)' },
+            caption: { en: 'IBM ISC - Visual Communication & Hub Branding (04/06)', es: 'IBM ISC - Comunicación Visual y Branding del Centro (04/06)' },
           },
           {
             type: 'image',
             src: '/assets/images/ibm5.jpg',
-            caption: { en: 'IBM — Spatial Identity & Wayfinding (05/06)', es: 'IBM — Identidad Espacial y Señalética (05/06)' },
+            caption: { en: 'IBM ISC - Spatial Identity & Wayfinding System (05/06)', es: 'IBM ISC - Identidad Espacial y Sistema de Señalética (05/06)' },
           },
           {
             type: 'image',
             src: '/assets/images/ibm6.jpg',
-            caption: { en: 'IBM — Executive Briefing Center Madrid (06/06)', es: 'IBM — Centro Ejecutivo de Innovación Madrid (06/06)' },
+            caption: { en: 'IBM ISC - Concept Adopted Worldwide (06/06)', es: 'IBM ISC - Concepto Adoptado a Nivel Global (06/06)' },
           },
         ],
       },
-    ],
-  },
   {
     number: '02',
     title: {
